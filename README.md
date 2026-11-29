@@ -23,6 +23,16 @@ root:root` and Resolve silently ignores the panel.
 **Fix:** [`99-blackmagic-hidraw.rules`](99-blackmagic-hidraw.rules) — matches
 `KERNELS=="*:1EDB:DA0E.*"` (Bluetooth) as well as the USB path.
 
+The ids in that node are not guaranteed: if BlueZ does not get a PnP ID out of
+the panel's Device Information service (or the bond has none cached), the uhid
+device is created as `0005:0000:0000.<n>` and the rule above misses it too —
+same dead panel, and `ResolveDebug.txt` says `Failed to open udev
+/dev/hidrawN`. The rules therefore also match `KERNELS=="0005:0000:0000.*"`;
+check the real value with `udevadm info -q property -n /dev/hidrawN`. The same
+panel can come up either way depending on how the connect went: observed with
+21.2.0.0006 on BlueZ 5.88, one connect produced `0005:0000:0000.0006` and the
+next one `0005:1EDB:DA0E.0007` — a reconnect is often all it takes.
+
 ### 2. BlueZ truncates numbered GET_REPORT replies
 `bt_uhid_get_report_reply` (`src/shared/uhid.c`) computed the reply size
 without accounting for the Report ID byte, so the **last byte of every
@@ -105,6 +115,8 @@ cd speed-editor-davinci-resolve-linux-bluetooth
 `install.sh` does (with `sudo` where needed):
 
 1. Installs the udev rule (group = your primary group, no logout needed).
+   Unplug/reconnect the panel afterwards: on some nodes `udevadm trigger` does
+   not re-apply mode/group to a `hidraw` device that already exists.
 2. Installs `read_hid.py`, `ble_auth.py` and `resolve-patch.py` to
    `~/.local/bin/`, plus the `speed-editor-ble-auth` systemd user service —
    installed but **left disabled**, since Resolve renews the handshake itself

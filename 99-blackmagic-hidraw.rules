@@ -22,3 +22,12 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1edb", ATTRS{idProduct}=="da11", MODE="06
 # ---- ATEM Micro Panel ----
 SUBSYSTEM=="hidraw", KERNELS=="*:1EDB:BEF0.*", MODE="0660", GROUP="input", TAG+="uaccess"
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1edb", ATTRS{idProduct}=="bef0", MODE="0660", GROUP="input", TAG+="uaccess"
+
+# ---- Bluetooth without a PnP ID ----
+# Not always does BlueZ hand vendor/product to the kernel: when the panel's
+# Device Information service (0x180A) is not read — or the bond has no PnP ID
+# cached — the uhid device comes up as 0005:0000:0000.<n> with
+# /dev/hidrawN at 0600 root:root, and every rule above misses it. Resolve
+# then logs "Failed to open udev /dev/hidrawN" and the panel stays dead.
+# Match by Bluetooth bustype (0005) plus the empty ids instead.
+SUBSYSTEM=="hidraw", KERNELS=="0005:0000:0000.*", MODE="0660", GROUP="input", TAG+="uaccess"
