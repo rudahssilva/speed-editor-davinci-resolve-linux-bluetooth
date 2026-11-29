@@ -4,9 +4,10 @@ Make the **Blackmagic DaVinci Resolve Speed Editor** work over **Bluetooth**
 (HID-over-GATT) on Linux — including inside a distrobox/podman container —
 without the UI lag that otherwise makes it unusable.
 
-Tested with: DaVinci Resolve Studio **21.1.1 and 21.1.2**, Arch Linux,
-kernel 7.2.11-arch1-1,
-BlueZ 5.87, Speed Editor firmware with the `bmd_kbd_auth` handshake.
+Tested with: DaVinci Resolve Studio **21.1.1, 21.1.2 and 21.2.0**
+(v21.2.0.0006), Arch Linux, kernels 7.2.11- and 7.3.6-arch1-1, BlueZ 5.87
+(buggy) and 5.88 (fixed), Speed Editor firmware with the `bmd_kbd_auth`
+handshake.
 
 ---
 
@@ -38,7 +39,8 @@ expected in BlueZ 5.88. Backport for 5.87:
 + [build instructions](bluez/README-BLUEZ-PATCH.md).
 
 ### 3. Resolve rejects the *fixed* BlueZ ("BlueZ daemon version too old")
-DaVinci Resolve (21.1.1 v21.1.1.0010 and 21.1.2 v21.1.2.0010 — both tested)
+DaVinci Resolve (21.1.1 v21.1.1.0010, 21.1.2 v21.1.2.0010 and 21.2.0
+v21.2.0.0006 — all tested)
 compares the return value of `HIDIOCGFEATURE` against
 the **truncated** sizes (7 / 32 / 9 — the buggy-BlueZ values) and, on
 Bluetooth, treats the *correct* values (8 / 33 / 10) as malformed data:
@@ -56,7 +58,10 @@ Those file offsets are not stable: Blackmagic can ship different binaries
 under the same version string, and anything laid out before `.text` shifts the
 whole code region. Two 21.1.2.0010 installs were measured 0x2000 apart
 (`.text` at file offset `0x41C000` on one, `0x41E000` on the other) with the
-spacing between the three checks identical (`0xF94`, `0x5F1`).
+spacing between the three checks identical (`0xF94`, `0x5F1`). 21.2.0.0006
+is a third layout — the checks landed at `0x404EE31`, `0x404FDC5`,
+`0x40503B6`, same shape, same spacing — and the same signature found them
+without a single change to the script.
 
 **Fix:** [`resolve-patch.py`](resolve-patch.py) — a 3-byte patch (7→8, 32→33,
 9→10). Rather than a per-version offset table it *locates* the three

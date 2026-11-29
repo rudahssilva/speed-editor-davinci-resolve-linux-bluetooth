@@ -12,11 +12,13 @@ https://github.com/rudahssilva/speed-editor-davinci-resolve-linux-bluetooth
 
 ## Environment
 
-- DaVinci Resolve Studio **21.1.1 and 21.1.2** (v21.1.1.0010 and
-  v21.1.2.0010, Linux/Clang x86_64) — same symptom, same fix on both
+- DaVinci Resolve Studio **21.1.1, 21.1.2 and 21.2.0** (v21.1.1.0010,
+  v21.1.2.0010 and v21.2.0.0006, Linux/Clang x86_64) — same symptom, same fix
+  on all three
 - Two setups: Resolve inside a distrobox container (`davincibox`, podman) and
   Resolve installed natively under `/opt/resolve`
-- Arch Linux, kernel 7.2.11-arch1-1, BlueZ 5.87 with the one-line backport
+- Arch Linux, kernels 7.2.11- and 7.3.6-arch1-1, BlueZ 5.87 with the one-line
+  backport (and stock 5.88 afterwards)
 - Speed Editor over Bluetooth LE with the latest available firmware
   (Blackmagic hasn't shipped a firmware update in years)
 
@@ -150,6 +152,7 @@ Measured on the builds seen so far (for reference only):
 v21.1.1.0010                 : 0x4002C71: 0x07->0x08 | 0x4003C05: 0x20->0x21 | 0x40041F6: 0x09->0x0A
 v21.1.2.0010                 : 0x4036ED1: 0x07->0x08 | 0x4037E65: 0x20->0x21 | 0x4038456: 0x09->0x0A
 v21.1.2.0010 (other install) : 0x4034ED1: 0x07->0x08 | 0x4035E65: 0x20->0x21 | 0x4036456: 0x09->0x0A
+v21.2.0.0006                 : 0x404EE31: 0x07->0x08 | 0x404FDC5: 0x20->0x21 | 0x40503B6: 0x09->0x0A
 ```
 
 `objdump -d /opt/resolve/bin/resolve | grep -B2 -A6 c0004807` lists every

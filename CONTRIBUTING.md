@@ -6,7 +6,8 @@ small project, so contributing is easy.
 ## Ways to help
 
 - **Test on other distros / BlueZ versions** — the README documents Arch
-  (5.87) and Resolve 21.1.1/21.1.2 (v21.1.1.0010, v21.1.2.0010). Reports from
+  (BlueZ 5.87 and 5.88) and Resolve 21.1.1/21.1.2/21.2.0 (v21.1.1.0010,
+  v21.1.2.0010, v21.2.0.0006). Reports from
   Fedora, Ubuntu, openSUSE, other
   BlueZ versions, or newer Resolve builds are very welcome (open an issue
   with the output of `./check.sh` and `./bluez-probe.py`).
